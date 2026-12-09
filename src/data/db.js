@@ -18,6 +18,7 @@ import {
   createPrinter,
   createQuote,
   createTransaction,
+  createOrder,
   defaultSettings,
   migrateState,
   nextQuoteCode,
@@ -28,6 +29,7 @@ const FACTORIES = {
   [COLLECTIONS.PRINTERS]: createPrinter,
   [COLLECTIONS.QUOTES]: createQuote,
   [COLLECTIONS.TRANSACTIONS]: createTransaction,
+  [COLLECTIONS.ORDERS]: createOrder,
 };
 
 let driver = detectDriver();
@@ -91,6 +93,7 @@ export function getState() {
     [COLLECTIONS.PRINTERS]: [...current[COLLECTIONS.PRINTERS]],
     [COLLECTIONS.QUOTES]: [...current[COLLECTIONS.QUOTES]],
     [COLLECTIONS.TRANSACTIONS]: [...current[COLLECTIONS.TRANSACTIONS]],
+    [COLLECTIONS.ORDERS]: [...current[COLLECTIONS.ORDERS]],
   };
 }
 

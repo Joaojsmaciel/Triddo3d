@@ -5,6 +5,7 @@
  *   users/{uid}/printers/{id}
  *   users/{uid}/quotes/{id}
  *   users/{uid}/transactions/{id}
+ *   users/{uid}/orders/{id}
  *   users/{uid}/meta/settings
  *
  * As regras de segurança garantem que cada conta só acessa os próprios dados.

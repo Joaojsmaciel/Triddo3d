@@ -45,7 +45,7 @@ service cloud.firestore {
         && isText(data.updatedAt, 40);
     }
 
-    // Registros comuns (impressoras, orçamentos, lançamentos): o id do documento
+    // Registros comuns (impressoras, orçamentos, lançamentos, encomendas): o id do documento
     // precisa bater com o campo id e as datas precisam existir.
     function isValidRecord(docId) {
       let data = request.resource.data;
@@ -56,7 +56,7 @@ service cloud.firestore {
 
     function isValidWrite(collectionName, docId) {
       return (collectionName == 'materials' && isValidMaterial(docId))
-        || (collectionName in ['printers', 'quotes', 'transactions'] && isValidRecord(docId))
+        || (collectionName in ['printers', 'quotes', 'transactions', 'orders'] && isValidRecord(docId))
         || (collectionName == 'meta' && docId == 'settings'
             && request.resource.data.company is map);
     }
@@ -65,7 +65,7 @@ service cloud.firestore {
     // coleções conhecidas (src/firebase/userData.js).
     match /users/{userId}/{collectionName}/{docId} {
       allow read, delete: if isOwner(userId)
-        && collectionName in ['materials', 'printers', 'quotes', 'transactions', 'meta'];
+        && collectionName in ['materials', 'printers', 'quotes', 'transactions', 'orders', 'meta'];
       allow create, update: if isOwner(userId) && isValidWrite(collectionName, docId);
     }
 

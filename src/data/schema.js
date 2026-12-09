@@ -10,6 +10,7 @@ import { DISCOUNT_MODE, WASTE_MODE } from '../core/pricing.js';
 import { DEPRECIATION_MODE } from '../core/printers.js';
 import { QUOTE_STATUS } from '../core/reports.js';
 import { CASH_TYPE, todayKey, toDateKey } from '../core/cashflow.js';
+import { normalizePriority, normalizeStatus } from '../core/orders.js';
 
 export const SCHEMA_VERSION = 1;
 export const STATE_KEY = 'triddo3d:v1:state';
@@ -21,6 +22,7 @@ export const COLLECTIONS = {
   PRINTERS: 'printers',
   QUOTES: 'quotes',
   TRANSACTIONS: 'transactions',
+  ORDERS: 'orders',
 };
 
 export function createId(prefix = 'id') {
@@ -167,6 +169,26 @@ export function createTransaction(patch = {}) {
   };
 }
 
+/** Encomenda de cliente: produção, prazo, prioridade e quanto já foi pago. */
+export function createOrder(patch = {}) {
+  const totalCents = Math.max(0, asCents(patch.totalCents, 0));
+  return {
+    id: patch.id || createId('enc'),
+    clientName: patch.clientName ?? '',
+    projectName: patch.projectName ?? '',
+    /** Data de entrega combinada (AAAA-MM-DD); vazia quando não há prazo. */
+    dueDate: (patch.dueDate && toDateKey(patch.dueDate)) || '',
+    quantity: Math.max(1, Math.trunc(parseDecimal(patch.quantity, 1))),
+    totalCents,
+    paidCents: Math.min(totalCents, Math.max(0, asCents(patch.paidCents, 0))),
+    priority: normalizePriority(patch.priority),
+    status: normalizeStatus(patch.status),
+    notes: patch.notes ?? '',
+    createdAt: patch.createdAt || new Date().toISOString(),
+    updatedAt: patch.updatedAt || new Date().toISOString(),
+  };
+}
+
 /** Estado inicial de uma instalação nova, com a Ender 3 V3 SE já cadastrada. */
 export function createInitialState() {
   return {
@@ -199,6 +221,7 @@ export function createInitialState() {
     ],
     [COLLECTIONS.QUOTES]: [],
     [COLLECTIONS.TRANSACTIONS]: [],
+    [COLLECTIONS.ORDERS]: [],
   };
 }
 
@@ -281,6 +304,9 @@ export function migrateState(stored, driver) {
       : [],
     [COLLECTIONS.TRANSACTIONS]: Array.isArray(stored[COLLECTIONS.TRANSACTIONS])
       ? stored[COLLECTIONS.TRANSACTIONS].map(createTransaction)
+      : [],
+    [COLLECTIONS.ORDERS]: Array.isArray(stored[COLLECTIONS.ORDERS])
+      ? stored[COLLECTIONS.ORDERS].map(createOrder)
       : [],
   };
 }

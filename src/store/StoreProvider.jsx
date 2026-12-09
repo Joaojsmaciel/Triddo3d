@@ -20,8 +20,8 @@ import LoadingScreen from '../components/ui/LoadingScreen';
 /**
  * Ponte entre o Firestore e o React.
  *
- * Todos os dados (materiais, impressoras, orçamentos, lançamentos e
- * configurações) ficam na conta do usuário logado. As páginas nunca acessam o
+ * Todos os dados (materiais, impressoras, orçamentos, lançamentos, encomendas
+ * e configurações) ficam na conta do usuário logado. As páginas nunca acessam o
  * Firestore diretamente: usam os hooks daqui.
  */
 
@@ -234,6 +234,15 @@ export function StoreProvider({ uid, children }) {
       saveTransaction: (transaction) => run(() => put(COLLECTIONS.TRANSACTIONS, transaction), 'Lançamento salvo.'),
       deleteTransaction: (id) => run(() => remove(COLLECTIONS.TRANSACTIONS, id), 'Lançamento excluído.'),
 
+      saveOrder: (order) => run(() => put(COLLECTIONS.ORDERS, order), 'Encomenda salva.'),
+      deleteOrder: (id) => run(() => remove(COLLECTIONS.ORDERS, id), 'Encomenda excluída.'),
+      /** Alteração rápida (etapa, pagamento) sem abrir o formulário. */
+      updateOrder: async (id, patch, message) => {
+        const order = find(COLLECTIONS.ORDERS, id);
+        if (!order) return null;
+        return run(() => put(COLLECTIONS.ORDERS, { ...order, ...patch }), message);
+      },
+
       updateSettings: (patch = {}, message = 'Configurações salvas.') =>
         run(() => {
           const current = latest.current.settings;
@@ -293,6 +302,7 @@ export function StoreProvider({ uid, children }) {
       printers: collections[COLLECTIONS.PRINTERS],
       quotes: collections[COLLECTIONS.QUOTES],
       transactions: collections[COLLECTIONS.TRANSACTIONS],
+      orders: collections[COLLECTIONS.ORDERS],
       state,
       actions,
     }),

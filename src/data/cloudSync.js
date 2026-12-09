@@ -11,6 +11,7 @@ import {
   createPrinter,
   createQuote,
   createTransaction,
+  createOrder,
   defaultSettings,
 } from './schema.js';
 
@@ -21,6 +22,7 @@ const FACTORIES = {
   [COLLECTIONS.PRINTERS]: createPrinter,
   [COLLECTIONS.QUOTES]: createQuote,
   [COLLECTIONS.TRANSACTIONS]: createTransaction,
+  [COLLECTIONS.ORDERS]: createOrder,
 };
 
 /* ------------------------------------------------------------ Materiais */
